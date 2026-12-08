@@ -1,6 +1,6 @@
 # causal-design-eval plan
 
-Status: approved Dec 8 2026. D2 and D3 decided. Q1 to Q7 still open.
+Status: approved Dec 8 2026. D2, D3 and Q6 decided. Q1 to Q5 and Q7 still open.
 
 ## Question
 
@@ -129,6 +129,7 @@ Hand-written fixtures in `tests/fixtures/iv_answers/` each hold an answer, the c
 
 ```
 pyproject.toml                  package metadata, exact pins, pytest settings
+requirements-lock.txt           full pip freeze, every package at an exact version
 plan.md                         this plan
 src/causal_design_eval/__init__.py         package marker, nothing else
 src/causal_design_eval/answer.py           answer schema and validation, shared by all designs
@@ -141,7 +142,7 @@ src/causal_design_eval/iv/scorer.py        grades one answer against one case's 
 src/causal_design_eval/agents/__init__.py  package marker
 src/causal_design_eval/agents/naive.py     scripted naive OLS agent
 src/causal_design_eval/run_iv.py           the one command that runs everything for IV
-tests/test_env.py               installed versions match the pins
+tests/test_env.py               installed versions match the pins and the lock file
 tests/test_answer.py            schema accepts good answers, rejects each kind of bad one
 tests/test_stats.py             Wilson interval against known values
 tests/test_iv_cases.py          seeds are reproducible, truth matches what was planted
@@ -159,7 +160,7 @@ M2 adds `did/` and `rd/` next to `iv/`. They reuse `answer.py`, `stats.py` and t
 
 | PR | Branch | Change | Tests that come with it |
 |---|---|---|---|
-| 1 | setup-package | pyproject.toml with pins for M1 only (numpy, linearmodels, pandas, statsmodels, pydantic, pytest), empty package, venv instructions in the PR description | test_env.py: each pinned package imports and its version equals the pin |
+| 1 | setup-package | pyproject.toml with pins for M1 only (numpy, linearmodels, pandas, statsmodels, pydantic, pytest), requirements-lock.txt, empty package, venv instructions in the PR description | test_env.py: each pinned package imports and its version equals the pin, every pin is in the lock file, installed versions match the lock file, the lock file has no pre-releases |
 | 2 | answer-schema | answer.py | test_answer.py: one valid answer per verdict passes. Each rejection rule has its own failing case. |
 | 3 | wilson | stats.py | test_stats.py: matches statsmodels on fixed counts, handles 0 and n out of n |
 | 4 | iv-cases | iv/cases.py | test_iv_cases.py: same seed gives identical data, different seeds differ, truth fields match the planted parameters, clean 2SLS at large n lands near the true effect |
@@ -191,6 +192,6 @@ Your case list has no case whose correct verdict is "does_not_support". An agent
 3. **Q3. The 90/10 rule.** Should it apply to the point estimate (450 out of 500 passes) or to the Wilson bound (detection lower bound at least 0.90, which needs about 466 out of 500)? I suggest the bound, since it is the stricter claim.
 4. **Q4. Alpha.** Is 0.05 right for the overidentification test?
 5. **Q5. Results files.** Should the solvability JSON and run outputs be committed to the repo, or only shown in PR descriptions?
-6. **Q6. Transitive pins.** Pin only the packages we import, or also keep a full `pip freeze` lock file so any machine gets the exact same tree?
+6. **Q6. Transitive pins.** Answered: also keep a full lock file, `requirements-lock.txt`.
 7. **Q7. Robust tests for M3.** Real data will not be homoskedastic. Then the classic F and Sargan are not valid, and the robust choices are the effective F (Olea and Pflueger) and Hansen J or the Wooldridge score test. Should the scorer accept `wooldridge_overid` too once we get to M3? (Not needed for M1.)
 8. **Q8. D2.** Answered: "supports".
